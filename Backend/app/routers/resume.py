@@ -1,6 +1,7 @@
 import os
 
-from fastapi import APIRouter, UploadFile, File, HTTPException
+from fastapi import APIRouter, UploadFile, File, HTTPException, Depends
+from app.dependencies import get_current_user
 
 import app.database.mongodb as mongodb
 
@@ -41,7 +42,10 @@ def health():
 
 
 @router.post("/upload")
-async def upload_resume(file: UploadFile = File(...)):
+async def upload_resume(
+    file: UploadFile = File(...),
+    current_user=Depends(get_current_user)
+):
 
     # Allow only PDF files
     if not file.filename.lower().endswith(".pdf"):

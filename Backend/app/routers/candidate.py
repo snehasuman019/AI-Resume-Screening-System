@@ -1,8 +1,10 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
+
 from bson import ObjectId
 from bson.errors import InvalidId
 
 from app.database.mongodb import candidate_collection
+from app.dependencies import get_current_user
 
 router = APIRouter(
     prefix="/candidates",
@@ -19,7 +21,9 @@ def serialize_candidate(candidate):
 
 
 @router.get("/stats")
-def candidate_stats():
+def candidate_stats(
+    current_user=Depends(get_current_user)
+):
 
     total = candidate_collection.count_documents({})
 
@@ -54,9 +58,11 @@ def candidate_stats():
             round(average[0]["avg"], 2) if average else 0
     }
 
-
 @router.get("/top/{limit}")
-def top_candidates(limit: int):
+def top_candidates(
+    limit: int,
+    current_user=Depends(get_current_user)
+):
 
     candidates = []
 
@@ -77,9 +83,11 @@ def top_candidates(limit: int):
 
     return candidates
 
-
 @router.get("/search/{skill}")
-def search_by_skill(skill: str):
+def search_by_skill(
+    skill: str,
+    current_user=Depends(get_current_user)
+):
 
     candidates = []
 
@@ -107,7 +115,11 @@ def search_by_skill(skill: str):
 
 
 @router.get("/")
-def get_all_candidates():
+def get_candidates(
+
+    current_user = Depends(get_current_user)
+
+):
 
     candidates = []
 
@@ -126,9 +138,11 @@ def get_all_candidates():
 
     return candidates
 
-
 @router.get("/{candidate_id}")
-def get_candidate(candidate_id: str):
+def get_candidate(
+    candidate_id: str,
+    current_user=Depends(get_current_user)
+):
 
     try:
 
@@ -156,9 +170,11 @@ def get_candidate(candidate_id: str):
 
     return candidate
 
-
 @router.delete("/{candidate_id}")
-def delete_candidate(candidate_id: str):
+def delete_candidate(
+    candidate_id: str,
+    current_user=Depends(get_current_user)
+):
 
     try:
 

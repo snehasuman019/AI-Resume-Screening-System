@@ -1,6 +1,5 @@
 import React, { useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { AlertTriangle, Trash2, X } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 
 const DeleteConfirmationModal = ({ isOpen, onClose, onConfirm, candidateName, matchScore, isDeleting }) => {
   // Close on Escape key press
@@ -12,111 +11,68 @@ const DeleteConfirmationModal = ({ isOpen, onClose, onConfirm, candidateName, ma
     return () => window.removeEventListener('keydown', handleEscape);
   }, [isOpen, onClose]);
 
-  const getScoreColor = (score) => {
-    if (score >= 80) return 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400';
-    if (score >= 60) return 'bg-blue-50 text-blue-700 dark:bg-blue-950/30 dark:text-blue-400';
-    if (score >= 40) return 'bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400';
-    return 'bg-rose-50 text-rose-700 dark:bg-rose-950/30 dark:text-rose-400';
-  };
+  if (!isOpen) return null;
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          {/* Backdrop Overlay */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      {/* Backdrop */}
+      <div
+        onClick={onClose}
+        className="absolute inset-0 bg-black/50"
+      />
+
+      {/* Modal */}
+      <div
+        className="relative w-full max-w-sm bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-5 shadow-sm z-10"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
+      >
+        <h3 id="modal-title" className="text-base font-semibold text-gray-900 dark:text-gray-100">
+          Delete Candidate
+        </h3>
+
+        <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
+          Are you sure you want to delete <span className="font-medium text-gray-900 dark:text-gray-200">{candidateName}</span>?
+        </p>
+
+        {matchScore !== undefined && matchScore !== null && (
+          <span className="inline-block mt-2 text-xs bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 px-2 py-0.5 rounded-lg">
+            {matchScore}% match
+          </span>
+        )}
+
+        {/* Actions */}
+        <div className="mt-4 flex items-center justify-end gap-2">
+          <button
+            type="button"
             onClick={onClose}
-            className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
-          />
-
-          {/* Modal Container */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 15 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 15 }}
-            transition={{ type: 'spring', duration: 0.4 }}
-            className="relative w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xl z-10 transition-colors duration-300"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="modal-title"
+            disabled={isDeleting}
+            className="border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 text-sm px-4 py-2 rounded-lg transition-colors disabled:opacity-50"
           >
-            {/* Header Close Icon */}
-            <button
-              onClick={onClose}
-              disabled={isDeleting}
-              className="absolute top-4 right-4 rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-650 transition-colors"
-            >
-              <X className="h-4 w-4" />
-            </button>
-
-            {/* Warning Icon & Title */}
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-100 dark:border-rose-900/30">
-                <AlertTriangle className="h-5 w-5" />
-              </div>
-              <h3 id="modal-title" className="text-lg font-bold text-slate-900 dark:text-slate-100">
-                Confirm Deletion
-              </h3>
-            </div>
-
-            {/* Content Details */}
-            <div className="mt-4 space-y-3">
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                Are you sure you want to permanently delete this candidate screening profile? This action is irreversible.
-              </p>
-
-              {/* Candidate Info Box */}
-              <div className="rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 p-3.5 flex items-center justify-between gap-3 text-sm">
-                <div className="min-w-0">
-                  <p className="font-semibold text-slate-800 dark:text-slate-200 truncate" title={candidateName}>
-                    {candidateName}
-                  </p>
-                  <p className="text-3xs text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-0.5">
-                    Candidate Profile
-                  </p>
-                </div>
-                <div className={`px-2.5 py-1 rounded-full text-xs font-bold shrink-0 ${getScoreColor(matchScore)}`}>
-                  {matchScore}% Match
-                </div>
-              </div>
-            </div>
-
-            {/* Actions Footer */}
-            <div className="mt-6 flex items-center justify-end gap-3">
-              <button
-                type="button"
-                onClick={onClose}
-                disabled={isDeleting}
-                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-850 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300 transition-colors disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={onConfirm}
-                disabled={isDeleting}
-                className="flex items-center gap-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 px-4 py-2.5 text-xs font-semibold text-white shadow-md shadow-rose-650/10 transition-colors disabled:opacity-50"
-              >
-                {isDeleting ? (
-                  <>
-                    <div className="h-3 w-3 border-2 border-white border-t-transparent animate-spin rounded-full" />
-                    Deleting...
-                  </>
-                ) : (
-                  <>
-                    <Trash2 className="h-3.5 w-3.5" />
-                    Delete Profile
-                  </>
-                )}
-              </button>
-            </div>
-          </motion.div>
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            disabled={isDeleting}
+            className="flex items-center gap-1.5 bg-red-600 hover:bg-red-700 text-white text-sm px-3 py-2 rounded-lg transition-colors disabled:opacity-50"
+          >
+            {isDeleting ? (
+              <>
+                <div className="h-3.5 w-3.5 border-2 border-white/40 border-t-white animate-spin rounded-full" />
+                Deleting...
+              </>
+            ) : (
+              <>
+                <Trash2 className="h-4 w-4" />
+                Delete
+              </>
+            )}
+          </button>
         </div>
-      )}
-    </AnimatePresence>
+      </div>
+    </div>
   );
 };
 

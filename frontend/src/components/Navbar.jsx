@@ -1,147 +1,239 @@
-import React, { useState } from 'react';
-import { NavLink } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { FileText, Users, Cpu, Sun, Moon, Menu, X } from 'lucide-react';
-import { useTheme } from '../App';
+import React, { useState } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
+import {
+  Sun,
+  Moon,
+  Menu,
+  X,
+  LogOut,
+  User
+} from "lucide-react";
+
+import { useTheme } from "../App";
+import { useAuth } from "../context/AuthContext";
 
 const Navbar = () => {
+
   const { theme, toggleTheme } = useTheme();
+  const { user, logout } = useAuth();
+
+  const navigate = useNavigate();
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const handleLogout = () => {
+
+    logout();
+
+    navigate("/login", {
+      replace: true
+    });
+
+  };
+
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 backdrop-blur-md transition-colors duration-300">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Brand Logo */}
-        <NavLink to="/" className="flex items-center gap-2.5 group">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-indigo-650 text-white shadow-md shadow-blue-500/20 dark:shadow-indigo-550/10 transition-transform group-hover:scale-105">
-            <Cpu className="h-5 w-5" />
+
+    <header className="sticky top-0 z-40 border-b border-gray-200 dark:border-gray-700 bg-white/90 dark:bg-gray-900/90 backdrop-blur">
+
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
+
+        {/* Brand */}
+
+        <NavLink
+          to="/"
+          className="flex items-center gap-3"
+        >
+
+          <div className="h-10 w-10 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold shadow-lg">
+
+            AI
+
           </div>
-          <span className="text-lg font-bold bg-gradient-to-r from-slate-900 via-slate-750 to-indigo-950 dark:from-slate-100 dark:via-slate-200 dark:to-slate-350 bg-clip-text text-transparent">
-            ScreenAI
-          </span>
+
+          <div>
+
+            <h1 className="text-lg font-bold text-gray-900 dark:text-white">
+
+              ScreenAI
+
+            </h1>
+
+            <p className="text-xs text-gray-500">
+
+              AI Resume Screening
+
+            </p>
+
+          </div>
+
         </NavLink>
 
-        {/* Desktop Navigation Links */}
-        <nav className="hidden md:flex items-center gap-6">
+        {/* Desktop Navigation */}
+
+        <nav className="hidden md:flex items-center gap-8">
+
           <NavLink
             to="/"
             end
             className={({ isActive }) =>
-              `relative flex items-center gap-1.5 text-sm font-semibold transition-colors py-2 px-1 ${
-                isActive
-                  ? 'text-blue-600 dark:text-blue-400'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-150'
-              }`
+              isActive
+                ? "text-blue-600 font-semibold"
+                : "text-gray-600 dark:text-gray-300 hover:text-blue-600"
             }
           >
-            {({ isActive }) => (
-              <>
-                <FileText className="h-4 w-4" />
-                <span>Dashboard</span>
-                {isActive && (
-                  <motion.div
-                    layoutId="activeNavIndicator"
-                    className="absolute bottom-0 left-0 right-0 h-[2.5px] rounded-full bg-blue-500 dark:bg-blue-400"
-                  />
-                )}
-              </>
-            )}
+            Dashboard
           </NavLink>
 
           <NavLink
             to="/candidates"
             className={({ isActive }) =>
-              `relative flex items-center gap-1.5 text-sm font-semibold transition-colors py-2 px-1 ${
-                isActive
-                  ? 'text-blue-600 dark:text-blue-400'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-150'
-              }`
+              isActive
+                ? "text-blue-600 font-semibold"
+                : "text-gray-600 dark:text-gray-300 hover:text-blue-600"
             }
           >
-            {({ isActive }) => (
-              <>
-                <Users className="h-4 w-4" />
-                <span>Candidates</span>
-                {isActive && (
-                  <motion.div
-                    layoutId="activeNavIndicator"
-                    className="absolute bottom-0 left-0 right-0 h-[2.5px] rounded-full bg-blue-500 dark:bg-blue-400"
-                  />
-                )}
-              </>
-            )}
+            Candidates
           </NavLink>
+
         </nav>
 
-        {/* Action Controls */}
-        <div className="flex items-center gap-2">
-          {/* Dark Mode Switcher */}
+        {/* Right Side */}
+
+        <div className="flex items-center gap-4">
+
+          {/* Recruiter */}
+
+          {user && (
+
+            <div className="hidden lg:flex items-center gap-3 px-4 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
+
+              <div className="h-10 w-10 rounded-full bg-blue-600 text-white flex items-center justify-center">
+
+                <User size={18} />
+
+              </div>
+
+              <div>
+
+                <p className="text-sm font-semibold">
+
+                  {user.name}
+
+                </p>
+
+                <p className="text-xs text-gray-500">
+
+                  {user.role}
+
+                </p>
+
+              </div>
+
+            </div>
+
+          )}
+
+          {/* Dark Mode */}
+
           <button
+
             onClick={toggleTheme}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition-colors"
-            aria-label="Toggle dark mode"
+
+            className="h-10 w-10 rounded-xl border border-gray-300 dark:border-gray-700 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-800"
+
           >
-            {theme === 'dark' ? <Sun className="h-5 w-5 text-amber-400" /> : <Moon className="h-5 w-5 text-indigo-650" />}
+
+            {theme === "dark"
+
+              ? <Sun size={18} />
+
+              : <Moon size={18} />
+
+            }
+
           </button>
 
-          {/* Mobile Menu Icon Toggle */}
+          {/* Logout */}
+
           <button
-            onClick={() => setMobileMenuOpen(prev => !prev)}
-            className="md:hidden flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition-colors"
-            aria-label="Toggle menu"
+
+            onClick={handleLogout}
+
+            className="hidden md:flex items-center gap-2 rounded-xl bg-red-500 hover:bg-red-600 text-white px-4 py-2 transition"
+
           >
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+
+            <LogOut size={18} />
+
+            Logout
+
           </button>
+
+          {/* Mobile */}
+
+          <button
+
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+
+            className="md:hidden"
+
+          >
+
+            {mobileMenuOpen
+              ? <X />
+              : <Menu />
+            }
+
+          </button>
+
         </div>
+
       </div>
 
-      {/* Mobile Drawer (Framer Motion) */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2 }}
-            className="md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 transition-colors duration-300"
-          >
-            <nav className="flex flex-col p-4 gap-3">
-              <NavLink
-                to="/"
-                end
-                onClick={() => setMobileMenuOpen(false)}
-                className={({ isActive }) =>
-                  `flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
-                    isActive
-                      ? 'bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400'
-                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-850'
-                  }`
-                }
-              >
-                <FileText className="h-4.5 w-4.5" />
-                <span>Dashboard</span>
-              </NavLink>
+      {mobileMenuOpen && (
 
-              <NavLink
-                to="/candidates"
-                onClick={() => setMobileMenuOpen(false)}
-                className={({ isActive }) =>
-                  `flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
-                    isActive
-                      ? 'bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400'
-                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-850'
-                  }`
-                }
-              >
-                <Users className="h-4.5 w-4.5" />
-                <span>Candidates Directory</span>
-              </NavLink>
-            </nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
+        <div className="md:hidden border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900">
+
+          <div className="p-4 space-y-3">
+
+            <NavLink
+              to="/"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block"
+            >
+              Dashboard
+            </NavLink>
+
+            <NavLink
+              to="/candidates"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block"
+            >
+              Candidates
+            </NavLink>
+
+            <button
+
+              onClick={handleLogout}
+
+              className="w-full mt-4 rounded-lg bg-red-500 text-white py-2"
+
+            >
+
+              Logout
+
+            </button>
+
+          </div>
+
+        </div>
+
+      )}
+
     </header>
+
   );
+
 };
 
 export default Navbar;

@@ -1,67 +1,45 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { HelpCircle, ThumbsUp, ThumbsDown, Lightbulb, FileText, Copy, Check, ChevronDown } from 'lucide-react';
+import { ChevronDown, Copy, Check } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 
 const FeedbackCard = ({ type, data }) => {
   const { addToast } = useToast();
-  const [isOpen, setIsOpen] = useState(true); // default open
+  const [isOpen, setIsOpen] = useState(true);
   const [copied, setCopied] = useState(false);
 
   if (!data) return null;
 
   const configurations = {
     summary: {
-      title: 'AI Executive Summary',
-      icon: FileText,
-      bgColor: 'bg-indigo-50/50 dark:bg-indigo-950/10 border-indigo-100 dark:border-indigo-900/20',
-      textColor: 'text-indigo-900 dark:text-indigo-300',
-      iconBg: 'bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-400',
-      bulletColor: 'bg-indigo-500 dark:bg-indigo-400',
+      title: 'Summary',
+      borderColor: 'border-l-blue-500',
     },
     strengths: {
       title: 'Key Strengths',
-      icon: ThumbsUp,
-      bgColor: 'bg-emerald-50/40 dark:bg-emerald-950/10 border-emerald-100 dark:border-emerald-900/20',
-      textColor: 'text-emerald-950 dark:text-emerald-300',
-      iconBg: 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400',
-      bulletColor: 'bg-emerald-500 dark:bg-emerald-400',
+      borderColor: 'border-l-green-500',
     },
     weaknesses: {
-      title: 'Identified Gaps / Weaknesses',
-      icon: ThumbsDown,
-      bgColor: 'bg-rose-50/40 dark:bg-rose-950/10 border-rose-100 dark:border-rose-900/20',
-      textColor: 'text-rose-955 dark:text-rose-300',
-      iconBg: 'bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-455',
-      bulletColor: 'bg-rose-500 dark:bg-rose-400',
+      title: 'Identified Gaps',
+      borderColor: 'border-l-red-500',
     },
     improvements: {
-      title: 'Resume Recommendations',
-      icon: Lightbulb,
-      bgColor: 'bg-amber-50/40 dark:bg-amber-950/10 border-amber-100 dark:border-amber-900/20',
-      textColor: 'text-amber-955 dark:text-amber-300',
-      iconBg: 'bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-400',
-      bulletColor: 'bg-amber-500 dark:bg-amber-400',
+      title: 'Recommendations',
+      borderColor: 'border-l-amber-500',
     },
     questions: {
-      title: 'Suggested Interview Questions',
-      icon: HelpCircle,
-      bgColor: 'bg-blue-50/40 dark:bg-blue-950/10 border-blue-100 dark:border-blue-900/20',
-      textColor: 'text-blue-955 dark:text-blue-300',
-      iconBg: 'bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-400',
-      bulletColor: 'bg-blue-500 dark:bg-blue-400',
+      title: 'Interview Questions',
+      borderColor: 'border-l-blue-400',
     },
   };
 
   const config = configurations[type];
   if (!config) return null;
 
-  const IconComponent = config.icon;
   const isArray = Array.isArray(data);
 
   const handleCopy = (e) => {
-    e.stopPropagation(); // Stop expansion toggle when copying
-    
+    e.stopPropagation();
+
     let copyText = '';
     if (isArray) {
       copyText = data.map((item, idx) => `${idx + 1}. ${item}`).join('\n');
@@ -76,73 +54,58 @@ const FeedbackCard = ({ type, data }) => {
   };
 
   return (
-    <div className={`rounded-2xl border shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md ${config.bgColor}`}>
+    <div className={`bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 border-l-4 ${config.borderColor}`}>
       {/* Collapsible Header */}
       <div
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center justify-between p-4 cursor-pointer select-none"
+        className="flex items-center justify-between border-b border-gray-100 dark:border-gray-700 pb-2 cursor-pointer select-none"
       >
-        <div className="flex items-center gap-3">
-          <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${config.iconBg}`}>
-            <IconComponent className="h-5 w-5" />
-          </div>
-          <h3 className={`text-sm md:text-base font-bold ${config.textColor}`}>
-            {config.title}
-          </h3>
-        </div>
+        <h3 className="text-sm font-medium text-gray-900 dark:text-gray-100">
+          {config.title}
+        </h3>
 
         <div className="flex items-center gap-2">
           {/* Copy Button */}
           <button
             onClick={handleCopy}
-            className="flex h-8 w-8 items-center justify-center rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-850 shadow-3xs transition-all hover:scale-105 active:scale-95"
+            className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
             title="Copy to clipboard"
           >
-            {copied ? <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" /> : <Copy className="h-4 w-4" />}
+            {copied ? <Check className="h-4 w-4 text-green-600 dark:text-green-400" /> : <Copy className="h-4 w-4" />}
           </button>
 
-          {/* Chevron Rotate */}
-          <div className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-950 text-slate-400 transition-colors">
-            <motion.div
-              animate={{ rotate: isOpen ? 180 : 0 }}
-              transition={{ type: 'spring', stiffness: 200, damping: 25 }}
-            >
-              <ChevronDown className="h-4 w-4" />
-            </motion.div>
-          </div>
+          {/* Chevron */}
+          <ChevronDown
+            className={`h-4 w-4 text-gray-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+          />
         </div>
       </div>
 
-      {/* Accordion Expansion Panel */}
-      <AnimatePresence initial={false}>
-        {isOpen && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3, ease: 'easeInOut' }}
-          >
-            <div className="px-6 pb-6 pt-2 border-t border-slate-100 dark:border-slate-800/40 text-sm leading-relaxed text-slate-700 dark:text-slate-350 transition-colors duration-300">
-              {isArray ? (
-                data.length > 0 ? (
-                  <ul className="space-y-3">
-                    {data.map((item, index) => (
-                      <li key={index} className="flex items-start gap-2.5">
-                        <span className={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full ${config.bulletColor}`} />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="italic text-slate-400 dark:text-slate-500">None identified.</p>
-                )
-              ) : (
-                <p className="whitespace-pre-wrap">{data}</p>
-              )}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Collapsible Body */}
+      <div
+        className={`overflow-hidden transition-all duration-200 ease-in-out ${
+          isOpen ? 'max-h-[2000px] opacity-100' : 'max-h-0 opacity-0'
+        }`}
+      >
+        <div className="py-3 text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+          {isArray ? (
+            data.length > 0 ? (
+              <ul className="space-y-2">
+                {data.map((item, index) => (
+                  <li key={index} className="flex items-start gap-2">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-gray-400 dark:bg-gray-500" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-gray-400 dark:text-gray-500 italic">None identified.</p>
+            )
+          ) : (
+            <p className="whitespace-pre-wrap">{data}</p>
+          )}
+        </div>
+      </div>
     </div>
   );
 };

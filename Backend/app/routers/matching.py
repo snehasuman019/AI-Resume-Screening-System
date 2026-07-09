@@ -1,7 +1,7 @@
 from datetime import datetime
 
-from fastapi import APIRouter, HTTPException
-
+from fastapi import APIRouter, HTTPException, Depends
+from app.dependencies import get_current_user
 import app.database.mongodb as mongodb
 
 from app.database.mongodb import candidate_collection
@@ -76,7 +76,13 @@ def skills():
 
 
 @router.post("/match")
-def match(request: JobDescriptionRequest):
+def match_resume(
+
+    request: JobDescriptionRequest,
+
+    current_user=Depends(get_current_user)
+
+):
 
     resume_path = get_resume_path()
 
