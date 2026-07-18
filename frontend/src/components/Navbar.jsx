@@ -107,6 +107,7 @@ const Navbar = () => {
 
           <button
             onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
             className="flex items-center justify-center h-10 w-10 rounded-lg border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
           >
 
@@ -135,6 +136,7 @@ const Navbar = () => {
 
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             className="md:hidden flex items-center justify-center h-10 w-10 rounded-lg border border-gray-300 dark:border-gray-600"
           >
 

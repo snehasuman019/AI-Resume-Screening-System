@@ -16,7 +16,7 @@ const CandidateCard = ({ candidate, onDeletePress }) => {
         month: 'short',
         day: 'numeric',
       });
-    } catch (e) {
+    } catch {
       return dateStr;
     }
   };

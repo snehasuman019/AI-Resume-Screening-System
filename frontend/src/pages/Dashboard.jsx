@@ -3,7 +3,6 @@ import { motion } from "framer-motion";
 import { TrendingUp, Activity } from "lucide-react";
 
 import { useToast } from "../context/ToastContext";
-import { useAuth } from "../context/AuthContext";
 
 import {
   parseResume,
@@ -25,13 +24,11 @@ import DashboardFooter from "../components/DashboardFooter";
 
 const Dashboard = () => {
   const { addToast } = useToast();
-  const { user } = useAuth();
 
   // Resume State
   const [uploadedFilename, setUploadedFilename] = useState("");
   const [resumePreview, setResumePreview] = useState("");
   const [resumeSkills, setResumeSkills] = useState([]);
-  const [uploadLoading, setUploadLoading] = useState(false); // Can pass to ResumeSection if needed
 
   // Analysis State
   const [analysisLoading, setAnalysisLoading] = useState(false);
@@ -72,7 +69,6 @@ const Dashboard = () => {
   // Handlers
   const handleResumeUpload = async (filename) => {
     try {
-      setUploadLoading(true);
       setUploadedFilename(filename);
 
       const [resume, skills] = await Promise.all([
@@ -87,8 +83,6 @@ const Dashboard = () => {
     } catch (error) {
       console.error(error);
       addToast("Unable to parse resume.", "error");
-    } finally {
-      setUploadLoading(false);
     }
   };
 

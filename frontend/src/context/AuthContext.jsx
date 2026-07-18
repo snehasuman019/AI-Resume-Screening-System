@@ -37,6 +37,8 @@ export function AuthProvider({ children }) {
 
             catch (err) {
 
+                console.error("Auth check failed:", err);
+
                 localStorage.removeItem("token");
 
                 setUser(null);

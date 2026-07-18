@@ -1,5 +1,5 @@
 import React from 'react';
-import { Download, FileJson, FileSpreadsheet, Printer, Share2 } from 'lucide-react';
+import { FileJson, FileSpreadsheet, Printer } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 
 const ExportButtons = ({ candidate }) => {

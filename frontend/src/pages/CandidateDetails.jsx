@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, CheckCircle2, FileText, Briefcase, Cpu, Award, HelpCircle, Code } from 'lucide-react';
+import { ArrowLeft, FileText, Briefcase, Award, Code } from 'lucide-react';
 import { getCandidateById } from '../api/api';
 import { useToast } from '../context/ToastContext';
 import SkillBadge from '../components/SkillBadge';
@@ -277,13 +277,13 @@ const CandidateDetails = () => {
               )}
               {/* Strengths & Weaknesses */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 print:grid-cols-1">
-                <FeedbackCard type="strengths" data={ai_feedback.strengths} />
-                <FeedbackCard type="weaknesses" data={ai_feedback.weaknesses} />
+              <FeedbackCard type="strengths" data={ai_feedback?.strengths} />
+                <FeedbackCard type="weaknesses" data={ai_feedback?.weaknesses} />
               </div>
               {/* Improvements */}
-              <FeedbackCard type="improvements" data={ai_feedback.resume_improvements} />
+              <FeedbackCard type="improvements" data={ai_feedback?.resume_improvements} />
               {/* Suggested Questions */}
-              <FeedbackCard type="questions" data={ai_feedback.interview_questions} />
+              <FeedbackCard type="questions" data={ai_feedback?.interview_questions} />
             </div>
           )}
 

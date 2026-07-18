@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Users, Star, TrendingUp, RefreshCw, Award, Filter, Search, ShieldCheck } from 'lucide-react';
+import { Users, Star, TrendingUp, RefreshCw, Award, Filter, Search } from 'lucide-react';
 import { getCandidates, getCandidateStats, getTopCandidates, searchCandidatesBySkill, deleteCandidate } from '../api/api';
 import { useToast } from '../context/ToastContext';
 import StatCard from '../components/StatCard';
@@ -184,6 +184,7 @@ const Candidates = () => {
             <button
               type="button"
               onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
               className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600"
             >
               &times;

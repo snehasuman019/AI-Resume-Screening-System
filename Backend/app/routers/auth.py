@@ -70,9 +70,6 @@ def login(
     form_data: OAuth2PasswordRequestForm = Depends()
 ):
 
-    print("\n========== LOGIN DEBUG ==========")
-    print("Username entered:", form_data.username)
-    print("Password entered:", form_data.password)
 
     user = user_collection.find_one(
         {
@@ -80,36 +77,36 @@ def login(
         }
     )
 
-    print("User found:", user)
+
 
     if user is None:
 
-        print("❌ No user found with this email.")
+
 
         raise HTTPException(
             status_code=401,
             detail="Invalid email or password"
         )
 
-    print("Stored Hash:", user["password"])
+
 
     is_valid = verify_password(
         form_data.password,
         user["password"]
     )
 
-    print("Password Match:", is_valid)
+
 
     if not is_valid:
 
-        print("❌ Password verification failed.")
+
 
         raise HTTPException(
             status_code=401,
             detail="Invalid email or password"
         )
 
-    print("✅ Password verified successfully.")
+
 
     token = create_access_token(
         {
@@ -117,8 +114,7 @@ def login(
         }
     )
 
-    print("JWT Token Created Successfully")
-    print("================================\n")
+
 
     return {
         "access_token": token,

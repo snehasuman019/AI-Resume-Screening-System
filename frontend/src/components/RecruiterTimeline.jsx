@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Clock, UploadCloud, Cpu, Trash2, Database, Trash, ShieldCheck } from 'lucide-react';
+import { Clock, UploadCloud, Cpu, Trash2, Database, Trash } from 'lucide-react';
 
 // Global helper to add log entries from any component
 export const addRecruiterLog = (action, details) => {
