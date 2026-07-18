@@ -103,14 +103,23 @@ def match_resume(
         jd_embedding
     )
 
-    skills_found, missing_skills = analyze_skill_gap(
-        resume_text,
-        request.job_description
-    )
-    ai_feedback = analyze_resume(
+    skills_found, rule_missing = analyze_skill_gap(
     resume_text,
     request.job_description
 )
+
+    ai_feedback = analyze_resume(
+        resume_text,
+        request.job_description
+    )
+
+    gemini_missing = ai_feedback.get("missing_skills", [])
+
+    missing_skills = sorted(
+        list(
+            set(rule_missing + gemini_missing)
+        )
+    )
 
     candidate = {
         "resume_filename": mongodb.latest_uploaded_resume,

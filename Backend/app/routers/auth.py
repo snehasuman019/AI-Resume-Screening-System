@@ -1,10 +1,10 @@
 from datetime import datetime, UTC
+
 from fastapi import APIRouter, HTTPException, Depends
 from fastapi.security import OAuth2PasswordRequestForm
+
 from app.schemas.register import RegisterRequest
 from app.database.mongodb import user_collection
-
-from fastapi import Depends
 
 from app.dependencies import get_current_user
 
@@ -13,13 +13,12 @@ from app.services.auth_service import (
     verify_password,
     create_access_token
 )
-from fastapi import Depends
-from app.dependencies import get_current_user
 
 router = APIRouter(
     prefix="/auth",
     tags=["Authentication"]
 )
+
 
 @router.get("/")
 def home():
@@ -65,10 +64,15 @@ def register(request: RegisterRequest):
         "user_id": str(result.inserted_id)
     }
 
+
 @router.post("/login")
 def login(
     form_data: OAuth2PasswordRequestForm = Depends()
 ):
+
+    print("\n========== LOGIN DEBUG ==========")
+    print("Username entered:", form_data.username)
+    print("Password entered:", form_data.password)
 
     user = user_collection.find_one(
         {
@@ -76,20 +80,36 @@ def login(
         }
     )
 
+    print("User found:", user)
+
     if user is None:
+
+        print("❌ No user found with this email.")
+
         raise HTTPException(
             status_code=401,
             detail="Invalid email or password"
         )
 
-    if not verify_password(
+    print("Stored Hash:", user["password"])
+
+    is_valid = verify_password(
         form_data.password,
         user["password"]
-    ):
+    )
+
+    print("Password Match:", is_valid)
+
+    if not is_valid:
+
+        print("❌ Password verification failed.")
+
         raise HTTPException(
             status_code=401,
             detail="Invalid email or password"
         )
+
+    print("✅ Password verified successfully.")
 
     token = create_access_token(
         {
@@ -97,15 +117,19 @@ def login(
         }
     )
 
+    print("JWT Token Created Successfully")
+    print("================================\n")
+
     return {
         "access_token": token,
         "token_type": "bearer"
     }
 
+
 @router.get("/me")
 def get_me(
 
-    current_user = Depends(get_current_user)
+    current_user=Depends(get_current_user)
 
 ):
 
@@ -119,15 +143,26 @@ def get_me(
 
     }
 
+
 @router.get("/test-token")
 def test_token(
     current_user=Depends(get_current_user)
 ):
+
     return {
+
         "message": "JWT Authentication Working",
+
         "user": {
+
             "name": current_user["name"],
+
             "email": current_user["email"],
+
             "role": current_user["role"]
+
         }
+
     }
+
+    

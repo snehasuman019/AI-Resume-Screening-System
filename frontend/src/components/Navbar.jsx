@@ -1,13 +1,6 @@
 import React, { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import {
-  Sun,
-  Moon,
-  Menu,
-  X,
-  LogOut,
-  User
-} from "lucide-react";
+import { Sun, Moon, Menu, X, LogOut } from "lucide-react";
 
 import { useTheme } from "../App";
 import { useAuth } from "../context/AuthContext";
@@ -15,6 +8,7 @@ import { useAuth } from "../context/AuthContext";
 const Navbar = () => {
 
   const { theme, toggleTheme } = useTheme();
+
   const { user, logout } = useAuth();
 
   const navigate = useNavigate();
@@ -25,46 +19,24 @@ const Navbar = () => {
 
     logout();
 
-    navigate("/login", {
-      replace: true
-    });
+    navigate("/login", { replace: true });
 
   };
 
   return (
 
-    <header className="sticky top-0 z-40 border-b border-gray-200 dark:border-gray-700 bg-white/90 dark:bg-gray-900/90 backdrop-blur">
+    <header className="sticky top-0 z-40 w-full border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-sm">
 
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
+      <div className="max-w-7xl mx-auto h-16 flex items-center justify-between px-6">
 
-        {/* Brand */}
+        {/* Logo */}
 
         <NavLink
           to="/"
-          className="flex items-center gap-3"
+          className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent"
         >
 
-          <div className="h-10 w-10 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold shadow-lg">
-
-            AI
-
-          </div>
-
-          <div>
-
-            <h1 className="text-lg font-bold text-gray-900 dark:text-white">
-
-              ScreenAI
-
-            </h1>
-
-            <p className="text-xs text-gray-500">
-
-              AI Resume Screening
-
-            </p>
-
-          </div>
+          ScreenAI
 
         </NavLink>
 
@@ -78,10 +50,12 @@ const Navbar = () => {
             className={({ isActive }) =>
               isActive
                 ? "text-blue-600 font-semibold"
-                : "text-gray-600 dark:text-gray-300 hover:text-blue-600"
+                : "text-gray-600 dark:text-gray-300 hover:text-blue-600 transition"
             }
           >
+
             Dashboard
+
           </NavLink>
 
           <NavLink
@@ -89,78 +63,66 @@ const Navbar = () => {
             className={({ isActive }) =>
               isActive
                 ? "text-blue-600 font-semibold"
-                : "text-gray-600 dark:text-gray-300 hover:text-blue-600"
+                : "text-gray-600 dark:text-gray-300 hover:text-blue-600 transition"
             }
           >
+
             Candidates
+
           </NavLink>
 
         </nav>
 
-        {/* Right Side */}
+        {/* Right Section */}
 
         <div className="flex items-center gap-4">
 
-          {/* Recruiter */}
+          {/* User Info */}
 
-          {user && (
+          <div className="hidden md:block text-right">
 
-            <div className="hidden lg:flex items-center gap-3 px-4 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
+            <p className="text-sm font-semibold text-gray-800 dark:text-white">
 
-              <div className="h-10 w-10 rounded-full bg-blue-600 text-white flex items-center justify-center">
+              {user?.name || "Recruiter"}
 
-                <User size={18} />
+            </p>
 
-              </div>
+            <p className="text-xs text-gray-500">
 
-              <div>
+              {user?.email}
 
-                <p className="text-sm font-semibold">
+            </p>
 
-                  {user.name}
+          </div>
 
-                </p>
+          {/* Avatar */}
 
-                <p className="text-xs text-gray-500">
+          <div className="hidden md:flex items-center justify-center w-10 h-10 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold">
 
-                  {user.role}
+            {(user?.name || "R").charAt(0).toUpperCase()}
 
-                </p>
-
-              </div>
-
-            </div>
-
-          )}
+          </div>
 
           {/* Dark Mode */}
 
           <button
-
             onClick={toggleTheme}
-
-            className="h-10 w-10 rounded-xl border border-gray-300 dark:border-gray-700 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-800"
-
+            className="flex items-center justify-center h-10 w-10 rounded-lg border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
           >
 
             {theme === "dark"
 
               ? <Sun size={18} />
 
-              : <Moon size={18} />
-
-            }
+              : <Moon size={18} />}
 
           </button>
 
           {/* Logout */}
 
           <button
-
             onClick={handleLogout}
-
-            className="hidden md:flex items-center gap-2 rounded-xl bg-red-500 hover:bg-red-600 text-white px-4 py-2 transition"
-
+            className="hidden md:flex items-center gap-2 bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition"
           >
 
             <LogOut size={18} />
@@ -169,20 +131,18 @@ const Navbar = () => {
 
           </button>
 
-          {/* Mobile */}
+          {/* Mobile Menu */}
 
           <button
-
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-
-            className="md:hidden"
-
+            className="md:hidden flex items-center justify-center h-10 w-10 rounded-lg border border-gray-300 dark:border-gray-600"
           >
 
             {mobileMenuOpen
-              ? <X />
-              : <Menu />
-            }
+
+              ? <X size={20} />
+
+              : <Menu size={20} />}
 
           </button>
 
@@ -190,41 +150,64 @@ const Navbar = () => {
 
       </div>
 
+      {/* Mobile Navigation */}
+
       {mobileMenuOpen && (
 
         <div className="md:hidden border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900">
 
-          <div className="p-4 space-y-3">
+          <nav className="flex flex-col p-4 gap-3">
 
             <NavLink
               to="/"
               onClick={() => setMobileMenuOpen(false)}
-              className="block"
+              className="hover:text-blue-600"
             >
+
               Dashboard
+
             </NavLink>
 
             <NavLink
               to="/candidates"
               onClick={() => setMobileMenuOpen(false)}
-              className="block"
+              className="hover:text-blue-600"
             >
+
               Candidates
+
             </NavLink>
 
+            <hr />
+
+            <div>
+
+              <p className="font-semibold">
+
+                {user?.name}
+
+              </p>
+
+              <p className="text-sm text-gray-500">
+
+                {user?.email}
+
+              </p>
+
+            </div>
+
             <button
-
               onClick={handleLogout}
-
-              className="w-full mt-4 rounded-lg bg-red-500 text-white py-2"
-
+              className="flex items-center justify-center gap-2 bg-red-500 hover:bg-red-600 text-white py-2 rounded-lg"
             >
+
+              <LogOut size={18} />
 
               Logout
 
             </button>
 
-          </div>
+          </nav>
 
         </div>
 

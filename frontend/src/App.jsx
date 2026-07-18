@@ -11,7 +11,7 @@ import {
   Route,
   useLocation
 } from "react-router-dom";
-
+import { useAuth } from "./context/AuthContext";
 import { ToastProvider } from "./context/ToastContext";
 
 import Navbar from "./components/Navbar";
@@ -31,9 +31,26 @@ export const ThemeContext = createContext({
 export const useTheme = () => useContext(ThemeContext);
 
 function AppLayout() {
+
   const location = useLocation();
 
+  const { loading } = useAuth();
+
   const hideNavbar = location.pathname === "/login";
+
+  if (loading) {
+
+    return (
+
+      <div className="min-h-screen flex items-center justify-center">
+
+        <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600"></div>
+
+      </div>
+
+    );
+
+  }
 
   return (
     <>

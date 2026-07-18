@@ -1,69 +1,153 @@
-import React, { useState } from 'react';
-import { matchResume } from '../api/api';
-import { useToast } from '../context/ToastContext';
+import React, { useState } from "react";
+import { matchResume } from "../api/api";
+import { useToast } from "../context/ToastContext";
 
-const JobDescriptionForm = ({ resumeFilename, onAnalysisStart, onAnalysisSuccess }) => {
-  const [jobDescription, setJobDescription] = useState('');
+const JobDescriptionForm = ({
+  resumeFilename,
+  onAnalysisStart,
+  onAnalysisSuccess,
+}) => {
+  const [jobDescription, setJobDescription] = useState("");
   const [loading, setLoading] = useState(false);
+
   const { addToast } = useToast();
+
+  const wordCount = jobDescription
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!resumeFilename) {
+      addToast("Please upload a resume first.", "error");
+      return;
+    }
+
     if (!jobDescription.trim()) {
-      addToast('Please enter a job description.', 'error');
+      addToast("Please enter a job description.", "error");
       return;
     }
 
     setLoading(true);
-    if (onAnalysisStart) onAnalysisStart();
+
+    if (onAnalysisStart) {
+      onAnalysisStart();
+    }
 
     try {
       const data = await matchResume(jobDescription);
-      addToast('Analysis completed successfully!', 'success');
-      if (onAnalysisSuccess) onAnalysisSuccess(data);
+
+      addToast("AI Analysis Completed Successfully!", "success");
+
+      if (onAnalysisSuccess) {
+        onAnalysisSuccess(data);
+      }
+
+      setJobDescription("");
     } catch (err) {
       console.error(err);
-      addToast(err.response?.data?.detail || 'Failed to analyze resume. Please try again.', 'error');
+
+      addToast(
+        err.response?.data?.detail ||
+          "Failed to analyze resume. Please try again.",
+        "error"
+      );
+    } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 p-4 shadow-sm">
-      <div className="flex items-center justify-between mb-3">
-        <h2 className="text-sm font-medium text-gray-700 dark:text-gray-200">
-          Job Description
+    <div className="border border-gray-200 dark:border-gray-700 rounded-xl bg-white dark:bg-gray-800 p-5 shadow-sm">
+
+      {/* Header */}
+
+      <div className="flex items-center justify-between mb-4">
+
+        <h2 className="text-base font-semibold text-gray-800 dark:text-gray-100">
+          Target Job Description
         </h2>
-        <span className="text-xs bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 px-2 py-0.5 rounded-lg truncate max-w-[180px]">
-          {resumeFilename}
-        </span>
+
+        {resumeFilename ? (
+          <span className="text-xs bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 px-3 py-1 rounded-full truncate max-w-[220px]">
+            {resumeFilename}
+          </span>
+        ) : (
+          <span className="text-xs text-red-500 font-medium">
+            Upload a resume first
+          </span>
+        )}
+
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-3">
+      <form onSubmit={handleSubmit} className="space-y-4">
+
+        {/* Textarea */}
+
         <div>
+
           <textarea
             id="jd-textarea"
-            rows="6"
+            rows={8}
             value={jobDescription}
             onChange={(e) => setJobDescription(e.target.value)}
-            disabled={loading}
-            placeholder="Paste the full job description here — include required skills, responsibilities, years of experience, and qualifications..."
-            className="w-full border border-gray-300 dark:border-gray-600 rounded-lg p-3 text-sm outline-none transition-colors focus:border-blue-500 focus:ring-1 focus:ring-blue-500 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 resize-y"
+            disabled={loading || !resumeFilename}
+            placeholder={`Example:
+
+Machine Learning Engineer
+
+Requirements:
+• Python
+• SQL
+• FastAPI
+• Docker
+• AWS
+• Machine Learning
+• TensorFlow / PyTorch
+• Git
+• REST APIs
+• 2+ Years Experience`}
+            className="w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 p-4 text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 resize-y outline-none transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
           />
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-            {jobDescription.length} characters
-          </p>
+
+          <div className="flex justify-between mt-2 text-xs text-gray-500 dark:text-gray-400">
+
+            <span>
+              {jobDescription.length} Characters
+            </span>
+
+            <span>
+              {wordCount} Words
+            </span>
+
+          </div>
+
         </div>
+
+        {/* Analyze Button */}
 
         <button
           type="submit"
-          disabled={loading || !jobDescription.trim()}
-          className={`w-full bg-blue-600 hover:bg-blue-700 text-white text-sm py-2 rounded-lg transition-colors ${
-            loading || !jobDescription.trim() ? 'opacity-50 cursor-not-allowed' : ''
+          disabled={
+            loading ||
+            !resumeFilename ||
+            !jobDescription.trim()
+          }
+          className={`w-full rounded-xl py-3 text-white font-medium transition-all ${
+            loading ||
+            !resumeFilename ||
+            !jobDescription.trim()
+              ? "bg-gray-400 cursor-not-allowed"
+              : "bg-blue-600 hover:bg-blue-700"
           }`}
         >
-          {loading ? 'Analyzing...' : 'Analyze & Match'}
+          {loading
+            ? "🤖 AI is Analyzing Resume..."
+            : "Start AI Analysis"}
         </button>
+
       </form>
     </div>
   );
