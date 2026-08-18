@@ -1,19 +1,68 @@
-# Python Virtual Environment
+# ==============================
+# Python
+# ==============================
 venv/
-
-# Python cache
+.venv/
 __pycache__/
-*.pyc
+*.py[cod]
+*.pyo
+*.pyd
 
-# Uploaded resumes
-uploads/
-
-# Environment variables
+# ==============================
+# Environment variables / secrets
+# ==============================
 .env
+.env.*
+!.env.example
 
-# VS Code settings
+# ==============================
+# Uploaded resumes / generated files
+# ==============================
+uploads/
+Backend/uploads/
+frontend/uploads/
+
+# ==============================
+# Node / React / Vite
+# ==============================
+node_modules/
+frontend/node_modules/
+
+dist/
+frontend/dist/
+
+.vite/
+frontend/.vite/
+
+# ==============================
+# VS Code / IDE
+# ==============================
 .vscode/
+.idea/
 
+# ==============================
 # OS files
+# ==============================
 .DS_Store
 Thumbs.db
+
+# ==============================
+# Logs
+# ==============================
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# ==============================
+# Python test / coverage files
+# ==============================
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ==============================
+# Build / packaging
+# ==============================
+build/
+*.egg-info/
