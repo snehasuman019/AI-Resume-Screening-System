@@ -17,14 +17,21 @@ router = APIRouter(
 
 
 def get_resume_path():
+    if mongodb.latest_uploaded_resume and os.path.exists(f"uploads/{mongodb.latest_uploaded_resume}"):
+        return f"uploads/{mongodb.latest_uploaded_resume}"
 
-    if mongodb.latest_uploaded_resume is None:
-        raise HTTPException(
-            status_code=400,
-            detail="Please upload a resume first."
-        )
+    if os.path.exists("uploads"):
+        pdfs = [os.path.join("uploads", f) for f in os.listdir("uploads") if f.lower().endswith(".pdf")]
+        if pdfs:
+            latest = max(pdfs, key=os.path.getmtime)
+            filename = os.path.basename(latest)
+            mongodb.latest_uploaded_resume = filename
+            return latest
 
-    return f"uploads/{mongodb.latest_uploaded_resume}"
+    raise HTTPException(
+        status_code=400,
+        detail="Please upload a resume first."
+    )
 
 
 @router.get("/")
@@ -41,30 +48,41 @@ def health():
     }
 
 
+MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
+
+
 @router.post("/upload")
 async def upload_resume(
     file: UploadFile = File(...),
     current_user=Depends(get_current_user)
 ):
-
-    # Allow only PDF files
-    if not file.filename.lower().endswith(".pdf"):
+    if not file.filename or not file.filename.lower().endswith(".pdf"):
         raise HTTPException(
             status_code=400,
-            detail="Only PDF files are allowed."
+            detail="Only PDF files (.pdf) are allowed."
         )
 
-    # Create uploads folder automatically
+    contents = await file.read()
+
+    if len(contents) == 0:
+        raise HTTPException(
+            status_code=400,
+            detail="Uploaded PDF file is empty (0 bytes)."
+        )
+
+    if len(contents) > MAX_FILE_SIZE:
+        raise HTTPException(
+            status_code=400,
+            detail="File size exceeds maximum allowed limit of 10 MB."
+        )
+
     os.makedirs("uploads", exist_ok=True)
 
     file_path = f"uploads/{file.filename}"
 
-    contents = await file.read()
-
     with open(file_path, "wb") as f:
         f.write(contents)
 
-    # Save latest uploaded filename
     mongodb.latest_uploaded_resume = file.filename
 
     return {

@@ -1,3 +1,4 @@
+import os
 from datetime import datetime
 
 from fastapi import APIRouter, HTTPException, Depends
@@ -21,14 +22,21 @@ router = APIRouter(
 
 
 def get_resume_path():
+    if mongodb.latest_uploaded_resume and os.path.exists(f"uploads/{mongodb.latest_uploaded_resume}"):
+        return f"uploads/{mongodb.latest_uploaded_resume}"
 
-    if mongodb.latest_uploaded_resume is None:
-        raise HTTPException(
-            status_code=400,
-            detail="Please upload a resume first."
-        )
+    if os.path.exists("uploads"):
+        pdfs = [os.path.join("uploads", f) for f in os.listdir("uploads") if f.lower().endswith(".pdf")]
+        if pdfs:
+            latest = max(pdfs, key=os.path.getmtime)
+            filename = os.path.basename(latest)
+            mongodb.latest_uploaded_resume = filename
+            return latest
 
-    return f"uploads/{mongodb.latest_uploaded_resume}"
+    raise HTTPException(
+        status_code=400,
+        detail="Please upload a resume first."
+    )
 
 
 @router.get("/embedding")
@@ -83,6 +91,12 @@ def match_resume(
     current_user=Depends(get_current_user)
 
 ):
+
+    if not request.job_description or not request.job_description.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Job description cannot be empty."
+        )
 
     resume_path = get_resume_path()
 

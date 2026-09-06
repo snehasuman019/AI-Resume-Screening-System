@@ -1,19 +1,35 @@
 # Python Virtual Environment
 venv/
+.venv/
+
+# Node modules & build artifacts
+node_modules/
+dist/
+build/
 
 # Python cache
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
 
 # Uploaded resumes
 uploads/
+Backend/uploads/
 
 # Environment variables
 .env
+.env.*
+!.env.example
+Backend/.env
+Backend/.env.*
+!Backend/.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
 
-# VS Code settings
+# IDE & OS files
 .vscode/
-
-# OS files
+.idea/
 .DS_Store
 Thumbs.db

@@ -1,9 +1,13 @@
-from datetime import datetime, timedelta
+import os
+from datetime import datetime, timedelta, timezone
 
 from jose import jwt
 from passlib.context import CryptContext
+from dotenv import load_dotenv
 
-SECRET_KEY = "your_super_secret_key"
+load_dotenv()
+
+SECRET_KEY = os.getenv("JWT_SECRET") or os.getenv("SECRET_KEY") or "default_secret_key_change_in_production"
 
 ALGORITHM = "HS256"
 
@@ -33,7 +37,7 @@ def create_access_token(data: dict):
 
     to_encode = data.copy()
 
-    expire = datetime.utcnow() + timedelta(
+    expire = datetime.now(timezone.utc) + timedelta(
         minutes=ACCESS_TOKEN_EXPIRE_MINUTES
     )
 
