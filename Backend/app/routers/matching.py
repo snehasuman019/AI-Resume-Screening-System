@@ -1,4 +1,5 @@
-from datetime import datetime
+from datetime import datetime, UTC
+from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Depends
 from app.dependencies import get_current_user
@@ -14,13 +15,15 @@ from app.services.skill_extractor import extract_skills
 from app.services.skill_gap_service import analyze_skill_gap
 from app.services.gemini_service import analyze_resume
 
+UPLOAD_DIR = Path(__file__).resolve().parents[2] / "uploads"
+
 router = APIRouter(
     prefix="/matching",
     tags=["Matching"]
 )
 
 
-def get_resume_path():
+def get_resume_path() -> str:
 
     if mongodb.latest_uploaded_resume is None:
         raise HTTPException(
@@ -28,7 +31,14 @@ def get_resume_path():
             detail="Please upload a resume first."
         )
 
-    return f"uploads/{mongodb.latest_uploaded_resume}"
+    resume_path = UPLOAD_DIR / mongodb.latest_uploaded_resume
+    if not resume_path.is_file():
+        raise HTTPException(
+            status_code=400,
+            detail="Uploaded resume file is no longer available. Please upload it again."
+        )
+
+    return str(resume_path)
 
 
 @router.get("/embedding")
@@ -87,6 +97,11 @@ def match_resume(
     resume_path = get_resume_path()
 
     resume_text = extract_text_from_pdf(resume_path)
+    if not resume_text.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Unable to extract text from the uploaded PDF."
+        )
 
     resume_embedding = get_embedding(
         resume_text
@@ -102,14 +117,20 @@ def match_resume(
     )
 
     skills_found, rule_missing = analyze_skill_gap(
-    resume_text,
-    request.job_description
-)
-
-    ai_feedback = analyze_resume(
         resume_text,
         request.job_description
     )
+
+    try:
+        ai_feedback = analyze_resume(
+            resume_text,
+            request.job_description
+        )
+    except RuntimeError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=str(exc)
+        )
 
     gemini_missing = ai_feedback.get("missing_skills", [])
 
@@ -127,7 +148,7 @@ def match_resume(
         "skills_found": skills_found,
         "missing_skills": missing_skills,
         "ai_feedback": ai_feedback,
-        "created_at": datetime.utcnow()
+        "created_at": datetime.now(UTC)
     }
 
     result = candidate_collection.insert_one(candidate)
@@ -164,10 +185,16 @@ AWS
 and Kubernetes.
 """
 
-    feedback = analyze_resume(
-        resume_text,
-        job_description
-    )
+    try:
+        feedback = analyze_resume(
+            resume_text,
+            job_description
+        )
+    except RuntimeError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=str(exc)
+        )
 
     return {
         "feedback": feedback

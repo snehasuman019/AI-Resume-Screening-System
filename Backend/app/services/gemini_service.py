@@ -6,11 +6,15 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-genai.configure(
-    api_key=os.getenv("GEMINI_API_KEY")
-)
+GEMINI_MODEL_NAME = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 
-model = genai.GenerativeModel("gemini-2.5-flash")
+
+def _get_gemini_model():
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        raise RuntimeError("Missing required environment variable: GEMINI_API_KEY")
+    genai.configure(api_key=api_key)
+    return genai.GenerativeModel(GEMINI_MODEL_NAME)
 
 
 def analyze_resume(resume_text, job_description):
@@ -46,9 +50,14 @@ Do not write ```json.
 Return JSON only.
 """
 
-    response = model.generate_content(prompt)
+    model = _get_gemini_model()
 
-    text = response.text.strip()
+    try:
+        response = model.generate_content(prompt)
+    except Exception as exc:
+        raise RuntimeError(f"Gemini API request failed: {exc.__class__.__name__}") from exc
+
+    text = (response.text or "").strip()
 
     if text.startswith("```json"):
         text = text.replace("```json", "").replace("```", "").strip()

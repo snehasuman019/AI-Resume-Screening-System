@@ -1,14 +1,16 @@
 import os
+from pathlib import Path
 
 from fastapi import APIRouter, UploadFile, File, HTTPException, Depends
 from app.dependencies import get_current_user
 
 import app.database.mongodb as mongodb
 
-from app.database.mongodb import db
+from app.database.mongodb import db, check_db_connection
 from app.services.pdf_parser import extract_text_from_pdf
 from app.services.skill_extractor import extract_skills
 
+UPLOAD_DIR = Path(__file__).resolve().parents[2] / "uploads"
 
 router = APIRouter(
     prefix="/resume",
@@ -16,7 +18,7 @@ router = APIRouter(
 )
 
 
-def get_resume_path():
+def get_resume_path() -> str:
 
     if mongodb.latest_uploaded_resume is None:
         raise HTTPException(
@@ -24,7 +26,14 @@ def get_resume_path():
             detail="Please upload a resume first."
         )
 
-    return f"uploads/{mongodb.latest_uploaded_resume}"
+    resume_path = UPLOAD_DIR / mongodb.latest_uploaded_resume
+    if not resume_path.is_file():
+        raise HTTPException(
+            status_code=400,
+            detail="Uploaded resume file is no longer available. Please upload it again."
+        )
+
+    return str(resume_path)
 
 
 @router.get("/")
@@ -47,30 +56,34 @@ async def upload_resume(
     current_user=Depends(get_current_user)
 ):
 
-    # Allow only PDF files
-    if not file.filename.lower().endswith(".pdf"):
+    safe_filename = Path(file.filename or "").name
+    if not safe_filename or not safe_filename.lower().endswith(".pdf"):
         raise HTTPException(
             status_code=400,
             detail="Only PDF files are allowed."
         )
 
-    # Create uploads folder automatically
-    os.makedirs("uploads", exist_ok=True)
+    os.makedirs(UPLOAD_DIR, exist_ok=True)
 
-    file_path = f"uploads/{file.filename}"
+    file_path = UPLOAD_DIR / safe_filename
 
     contents = await file.read()
+    if not contents:
+        raise HTTPException(
+            status_code=400,
+            detail="Uploaded PDF file is empty."
+        )
 
     with open(file_path, "wb") as f:
         f.write(contents)
 
     # Save latest uploaded filename
-    mongodb.latest_uploaded_resume = file.filename
+    mongodb.latest_uploaded_resume = safe_filename
 
     return {
         "message": "Resume uploaded successfully",
-        "filename": file.filename,
-        "path": file_path
+        "filename": safe_filename,
+        "path": f"uploads/{safe_filename}"
     }
 
 
@@ -104,6 +117,12 @@ def skills():
 
 @router.get("/database-test")
 def database_test():
+    db_ok, db_error = check_db_connection()
+    if not db_ok:
+        raise HTTPException(
+            status_code=503,
+            detail=f"Database connection failed ({db_error})"
+        )
 
     return {
         "database": db.name,

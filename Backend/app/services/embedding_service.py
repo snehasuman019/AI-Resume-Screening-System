@@ -1,7 +1,17 @@
 from sentence_transformers import SentenceTransformer
 
-model = SentenceTransformer("all-MiniLM-L6-v2")
+_model = None
+
+
+def get_embedding_model() -> SentenceTransformer:
+    """Lazy-load SentenceTransformer so the API binds its port quickly on startup."""
+    global _model
+    if _model is None:
+        _model = SentenceTransformer("all-MiniLM-L6-v2")
+    return _model
+
 
 def get_embedding(text):
+    model = get_embedding_model()
     embedding = model.encode(text)
     return embedding
