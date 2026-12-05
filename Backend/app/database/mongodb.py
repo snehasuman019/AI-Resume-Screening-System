@@ -5,8 +5,8 @@ from pymongo.errors import PyMongoError
 
 load_dotenv()
 
-MONGO_URI = os.getenv("MONGO_URI")
-DATABASE_NAME = os.getenv("DATABASE_NAME")
+MONGO_URI = os.getenv("MONGO_URI", "").strip()
+DATABASE_NAME = os.getenv("DATABASE_NAME", "").strip()
 
 if not MONGO_URI:
     raise RuntimeError("Missing required environment variable: MONGO_URI")

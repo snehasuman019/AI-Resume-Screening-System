@@ -1,5 +1,5 @@
-from datetime import datetime, timedelta, UTC
 import os
+from datetime import datetime, timedelta, UTC
 
 from dotenv import load_dotenv
 from jose import jwt
@@ -7,7 +7,11 @@ from passlib.context import CryptContext
 
 load_dotenv()
 
-SECRET_KEY = os.getenv("JWT_SECRET_KEY") or os.getenv("SECRET_KEY")
+SECRET_KEY = (
+    os.getenv("JWT_SECRET_KEY")
+    or os.getenv("JWT_SECRET")
+    or os.getenv("SECRET_KEY")
+)
 if not SECRET_KEY:
     raise RuntimeError(
         "Missing required environment variable: JWT_SECRET_KEY"

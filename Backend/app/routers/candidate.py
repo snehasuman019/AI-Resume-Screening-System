@@ -1,3 +1,4 @@
+import re
 from fastapi import APIRouter, HTTPException, Depends
 
 from bson import ObjectId
@@ -90,12 +91,13 @@ def search_by_skill(
 ):
 
     candidates = []
+    clean_skill = re.escape(skill.strip())
 
     cursor = (
         candidate_collection.find(
             {
                 "skills_found": {
-                    "$regex": f"^{skill}$",
+                    "$regex": f"^{clean_skill}$",
                     "$options": "i"
                 }
             }
@@ -116,17 +118,18 @@ def search_by_skill(
 
 @router.get("/")
 def get_candidates(
-
+    sort_by: str = "date",
     current_user = Depends(get_current_user)
-
 ):
 
     candidates = []
 
-    cursor = candidate_collection.find().sort(
-        "created_at",
-        -1
-    )
+    if sort_by.lower() == "score":
+        sort_field = [("match_score", -1), ("created_at", -1)]
+    else:
+        sort_field = [("created_at", -1)]
+
+    cursor = candidate_collection.find().sort(sort_field)
 
     for candidate in cursor:
 

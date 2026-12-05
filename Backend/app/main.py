@@ -16,6 +16,9 @@ def _build_allowed_origins() -> list[str]:
     origins = [
         "http://localhost:5173",
         "http://127.0.0.1:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5174",
+        "http://localhost:3000",
     ]
     raw_origins = os.getenv("CORS_ORIGINS", "")
     frontend_url = os.getenv("FRONTEND_URL", "")
@@ -68,3 +71,35 @@ app.include_router(resume_router)
 app.include_router(matching_router)
 app.include_router(candidate_router)
 app.include_router(auth_router)
+
+
+@app.on_event("startup")
+def seed_default_user():
+    seed_enabled = os.getenv("SEED_DEFAULT_USER", "false").strip().lower() in ("true", "1", "yes")
+    if not seed_enabled:
+        return
+
+    seed_email = os.getenv("DEFAULT_USER_EMAIL", "").strip().lower()
+    seed_password = os.getenv("DEFAULT_USER_PASSWORD", "").strip()
+    seed_name = os.getenv("DEFAULT_USER_NAME", "Recruiter").strip()
+
+    if not seed_email or not seed_password:
+        return
+
+    try:
+        from app.database.mongodb import user_collection
+        from app.services.auth_service import hash_password
+        from datetime import datetime, timezone
+
+        existing = user_collection.find_one({"email": seed_email})
+        if not existing:
+            user_collection.insert_one({
+                "name": seed_name,
+                "email": seed_email,
+                "password": hash_password(seed_password),
+                "role": "Recruiter",
+                "created_at": datetime.now(timezone.utc)
+            })
+            print("Development seed user account initialized.")
+    except Exception as e:
+        print(f"Startup user seeding warning: {e}")

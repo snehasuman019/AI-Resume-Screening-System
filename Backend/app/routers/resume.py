@@ -11,6 +11,7 @@ from app.services.pdf_parser import extract_text_from_pdf
 from app.services.skill_extractor import extract_skills
 
 UPLOAD_DIR = Path(__file__).resolve().parents[2] / "uploads"
+MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
 
 router = APIRouter(
     prefix="/resume",
@@ -19,21 +20,22 @@ router = APIRouter(
 
 
 def get_resume_path() -> str:
+    if mongodb.latest_uploaded_resume:
+        candidate_path = UPLOAD_DIR / Path(mongodb.latest_uploaded_resume).name
+        if candidate_path.is_file():
+            return str(candidate_path)
 
-    if mongodb.latest_uploaded_resume is None:
-        raise HTTPException(
-            status_code=400,
-            detail="Please upload a resume first."
-        )
+    if UPLOAD_DIR.is_dir():
+        pdfs = [p for p in UPLOAD_DIR.iterdir() if p.is_file() and p.suffix.lower() == ".pdf"]
+        if pdfs:
+            latest = max(pdfs, key=lambda p: p.stat().st_mtime)
+            mongodb.latest_uploaded_resume = latest.name
+            return str(latest)
 
-    resume_path = UPLOAD_DIR / mongodb.latest_uploaded_resume
-    if not resume_path.is_file():
-        raise HTTPException(
-            status_code=400,
-            detail="Uploaded resume file is no longer available. Please upload it again."
-        )
-
-    return str(resume_path)
+    raise HTTPException(
+        status_code=400,
+        detail="Please upload a resume first."
+    )
 
 
 @router.get("/")
@@ -55,29 +57,34 @@ async def upload_resume(
     file: UploadFile = File(...),
     current_user=Depends(get_current_user)
 ):
-
     safe_filename = Path(file.filename or "").name
     if not safe_filename or not safe_filename.lower().endswith(".pdf"):
         raise HTTPException(
             status_code=400,
-            detail="Only PDF files are allowed."
+            detail="Only PDF files (.pdf) are allowed."
+        )
+
+    contents = await file.read()
+
+    if len(contents) == 0:
+        raise HTTPException(
+            status_code=400,
+            detail="Uploaded PDF file is empty (0 bytes)."
+        )
+
+    if len(contents) > MAX_FILE_SIZE:
+        raise HTTPException(
+            status_code=400,
+            detail="File size exceeds maximum allowed limit of 10 MB."
         )
 
     os.makedirs(UPLOAD_DIR, exist_ok=True)
 
     file_path = UPLOAD_DIR / safe_filename
 
-    contents = await file.read()
-    if not contents:
-        raise HTTPException(
-            status_code=400,
-            detail="Uploaded PDF file is empty."
-        )
-
     with open(file_path, "wb") as f:
         f.write(contents)
 
-    # Save latest uploaded filename
     mongodb.latest_uploaded_resume = safe_filename
 
     return {

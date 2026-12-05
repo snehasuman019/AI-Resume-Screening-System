@@ -28,7 +28,7 @@ Create a **Web Service** on [Render](https://dashboard.render.com/) connected to
 - **Runtime**: Python 3 (`PYTHON_VERSION=3.12.8`)
 - **Build Command**:
   ```bash
-  pip install --upgrade pip && pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu && pip install --no-cache-dir -r requirements.txt
+  pip install --upgrade pip && pip install --no-cache-dir -r requirements.txt
   ```
 - **Start Command**:
   ```bash

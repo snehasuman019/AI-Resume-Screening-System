@@ -24,21 +24,22 @@ router = APIRouter(
 
 
 def get_resume_path() -> str:
+    if mongodb.latest_uploaded_resume:
+        candidate_path = UPLOAD_DIR / Path(mongodb.latest_uploaded_resume).name
+        if candidate_path.is_file():
+            return str(candidate_path)
 
-    if mongodb.latest_uploaded_resume is None:
-        raise HTTPException(
-            status_code=400,
-            detail="Please upload a resume first."
-        )
+    if UPLOAD_DIR.is_dir():
+        pdfs = [p for p in UPLOAD_DIR.iterdir() if p.is_file() and p.suffix.lower() == ".pdf"]
+        if pdfs:
+            latest = max(pdfs, key=lambda p: p.stat().st_mtime)
+            mongodb.latest_uploaded_resume = latest.name
+            return str(latest)
 
-    resume_path = UPLOAD_DIR / mongodb.latest_uploaded_resume
-    if not resume_path.is_file():
-        raise HTTPException(
-            status_code=400,
-            detail="Uploaded resume file is no longer available. Please upload it again."
-        )
-
-    return str(resume_path)
+    raise HTTPException(
+        status_code=400,
+        detail="Please upload a resume first."
+    )
 
 
 @router.get("/embedding")
@@ -93,6 +94,12 @@ def match_resume(
     current_user=Depends(get_current_user)
 
 ):
+
+    if not request.job_description or not request.job_description.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Job description cannot be empty."
+        )
 
     resume_path = get_resume_path()
 
