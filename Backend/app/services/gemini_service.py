@@ -5,15 +5,16 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-GEMINI_MODEL_NAME = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_MODEL_NAME = (os.getenv("GEMINI_MODEL") or "").strip() or "gemini-2.5-flash"
 
 
-def _get_gemini_model():
+def _get_gemini_model(model_name: str | None = None):
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
         raise RuntimeError("Missing required environment variable: GEMINI_API_KEY")
     genai.configure(api_key=api_key)
-    return genai.GenerativeModel(GEMINI_MODEL_NAME)
+    target_model = (model_name or GEMINI_MODEL_NAME).strip() or "gemini-2.5-flash"
+    return genai.GenerativeModel(target_model)
 
 
 def analyze_resume(resume_text, job_description):
@@ -47,12 +48,31 @@ Do not write ```json.
 Return JSON only.
 """
 
-    model = _get_gemini_model()
+    candidate_models = []
+    for m in (GEMINI_MODEL_NAME, "gemini-2.5-flash", "gemini-flash-latest"):
+        cleaned = (m or "").strip()
+        if cleaned and cleaned not in candidate_models:
+            candidate_models.append(cleaned)
 
-    try:
-        response = model.generate_content(prompt)
-    except Exception as exc:
-        raise RuntimeError(f"Gemini API request failed: {exc.__class__.__name__}") from exc
+    last_exc = None
+    response = None
+    for model_name in candidate_models:
+        model = _get_gemini_model(model_name)
+        try:
+            response = model.generate_content(prompt)
+            break
+        except Exception as exc:
+            last_exc = exc
+            if exc.__class__.__name__ == "NotFound":
+                continue
+            raise RuntimeError(
+                f"Gemini API request failed: {exc.__class__.__name__}"
+            ) from exc
+
+    if response is None:
+        raise RuntimeError(
+            f"Gemini API request failed: {last_exc.__class__.__name__ if last_exc else 'UnknownError'}"
+        ) from last_exc
 
     text = (response.text or "").strip()
 

@@ -11,7 +11,8 @@ SECRET_KEY = (
     os.getenv("JWT_SECRET_KEY")
     or os.getenv("JWT_SECRET")
     or os.getenv("SECRET_KEY")
-)
+    or ""
+).strip()
 if not SECRET_KEY:
     raise RuntimeError(
         "Missing required environment variable: JWT_SECRET_KEY"
