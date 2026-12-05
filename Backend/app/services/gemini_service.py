@@ -1,5 +1,6 @@
 import os
 import json
+import re
 import google.generativeai as genai
 from dotenv import load_dotenv
 
@@ -65,13 +66,15 @@ Return JSON only.
             last_exc = exc
             if exc.__class__.__name__ == "NotFound":
                 continue
+            safe_msg = re.sub(r"AIza[0-9A-Za-z_-]+", "[REDACTED]", str(exc))[:240]
             raise RuntimeError(
-                f"Gemini API request failed: {exc.__class__.__name__}"
+                f"Gemini API request failed ({model_name}): {exc.__class__.__name__}: {safe_msg}"
             ) from exc
 
     if response is None:
+        safe_msg = re.sub(r"AIza[0-9A-Za-z_-]+", "[REDACTED]", str(last_exc or ""))[:240]
         raise RuntimeError(
-            f"Gemini API request failed: {last_exc.__class__.__name__ if last_exc else 'UnknownError'}"
+            f"Gemini API request failed: {last_exc.__class__.__name__ if last_exc else 'UnknownError'}: {safe_msg}"
         ) from last_exc
 
     text = (response.text or "").strip()
