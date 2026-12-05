@@ -76,7 +76,7 @@ export default function Login() {
         } catch (err) {
             console.error("Auth error:", err);
             if (!err.response) {
-                setError("Network error: Unable to connect to the backend server at http://127.0.0.1:8000. Please ensure the backend is running.");
+                setError("Network error: Unable to reach the backend server. Please wait a moment (free server may be waking up) and try again.");
             } else {
                 setError(
                     err.response?.data?.detail ||
