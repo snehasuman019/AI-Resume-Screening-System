@@ -2,6 +2,14 @@
 
 An intelligent, AI-powered **Resume Screening and Candidate Matching System** designed to streamline talent acquisition. ScreenAI automatically parses PDF resumes, extracts technical skills, performs semantic similarity matching against target job descriptions, identifies skill gaps, generates AI-driven candidate feedback using Google Gemini, and ranks candidates for recruiters.
 
+## 🌐 Live Demo
+
+**Try ScreenAI:** [https://screenai-phi.vercel.app/login](https://screenai-phi.vercel.app/login)
+
+The live application opens on the recruiter login page. Register or sign in to explore the recruiter dashboard and resume-screening workflow.
+
+**Source Code:** [GitHub Repository](https://github.com/snehasuman019/AI-Resume-Screening-System)
+
 ---
 
 ## 🏗️ Architecture & Technology Stack
@@ -36,6 +44,7 @@ An intelligent, AI-powered **Resume Screening and Candidate Matching System** de
 - **Authentication**: JWT (`python-jose`), Passlib bcrypt password hashing
 - **Database**: MongoDB (`pymongo`)
 - **Containerization**: Docker, Docker Compose, Nginx Alpine
+- **Deployment**: Vercel (frontend)
 
 ---
 
@@ -63,7 +72,7 @@ Resume_Screening/
 │   │   ├── components/        # UI components (UploadForm, JobDescriptionForm, MatchResult, etc.)
 │   │   ├── context/           # AuthContext & ToastContext providers
 │   │   ├── pages/             # Dashboard, Candidates, CandidateDetails, LoginPage
-│   │   └── App.jsx            # Main app router & layout
+│   │   ├── App.jsx            # Main app router & layout
 │   ├── .env.example           # Frontend environment variable template
 │   ├── Dockerfile             # Multi-stage Node build + Nginx Alpine image
 │   ├── nginx.conf             # SPA fallback web server configuration
@@ -104,7 +113,7 @@ cd Backend
 python -m venv venv
 
 # Activate virtual environment (Windows PowerShell)
-.\venv\Scripts\Activate.ps1
+.\\venv\\Scripts\\Activate.ps1
 
 # Install requirements
 pip install -r requirements.txt
@@ -183,8 +192,8 @@ docker-compose up --build
 | `/matching/match` | `POST` | Protected | Perform semantic similarity & AI analysis vs Job Description |
 | `/candidates/` | `GET` | Protected | List all screened candidates (supports `?sort_by=score` or `date`) |
 | `/candidates/stats` | `GET` | Protected | Get candidate KPI analytics |
-| `/candidates/top/{limit}`| `GET` | Protected | Retrieve top N highest matching candidates |
-| `/candidates/search/{skill}`| `GET` | Protected | Search candidates by skill |
+| `/candidates/top/{limit}` | `GET` | Protected | Retrieve top N highest matching candidates |
+| `/candidates/search/{skill}` | `GET` | Protected | Search candidates by skill |
 | `/candidates/{id}` | `GET` | Protected | Retrieve detailed candidate assessment |
 | `/candidates/{id}` | `DELETE` | Protected | Delete candidate record from MongoDB |
 
@@ -197,9 +206,8 @@ docker-compose up --build
 
 ---
 
-## 📌 Deployment Roadmap
-Current status: **Ready for Cloud Deployment Phase**.
-Next deployment targets:
-- **Frontend**: Vercel
-- **Backend**: Render
-- **Database**: MongoDB Atlas
+## 📌 Deployment
+
+- **Live Frontend**: [ScreenAI on Vercel](https://screenai-phi.vercel.app/login)
+- **Frontend Hosting**: Vercel
+- **Backend & Database**: Configure using the environment variables documented above for your deployment environment.
